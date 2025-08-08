@@ -276,6 +276,11 @@ def send_download_sms(p):
     extref = p.get('extref')
     oneid_uuid = p.get('oneid_uuid')
     phone_number = p.get('phone_number')
+    # Add additional phone number validation
+    if phone_number:
+        phone_number = strip_phone_number(phone_number)
+        if not phone_number:
+            raise err_invalid_phone_number
     locale = p.get('locale')
     product_category = p.get('product_category')
 
@@ -395,6 +400,9 @@ def send_loginless_token_sms(p):
 
 
 def _handle_create_update_customer_error(e):
+    # Add logging for debugging purposes
+    log.api_logger.error(f'Customer creation/update error: {type(e).__name__}: {str(e)}', exc_info=True)
+
     if isinstance(e, error.RouterMisConfigured):
         raise err_router_misconfigured(str(e))
     if isinstance(e, error.InvalidCustomerExtref):
@@ -580,6 +588,8 @@ def create_customer(p):
     password_product_variant = val_noarg(password_product_variant)
 
     extref = p.get('extref')
+    if extref:
+        extref = extref.strip()  # Remove leading/trailing whitespace
     send_email_param = p.get('send_email', util.to_bool, True)
     send_sms_param = p.get('send_sms', util.to_bool, True)
 
@@ -772,6 +782,8 @@ def name_customer(p):
         raise err_user_already_exists('The user is already a member of another customer')
 
     extref = p.get('extref')
+    if extref:
+        extref = extref.strip()  # Remove leading/trailing whitespace
     return {'customer': _get_customer_data(extref)}
 
 
@@ -810,6 +822,8 @@ def get_customer(p):
     p.must_match(p.can_convert('facebook_id', util.to_non_empty_str))
 
     extref = p.get('extref')
+    if extref:
+        extref = extref.strip()  # Remove leading/trailing whitespace
     oneid_uuid = p.get('oneid_uuid')
     email_address = p.get('email_address')
     phone_number = p.get('phone_number')
@@ -890,6 +904,8 @@ def rename_customer_extref(p):
     p.must_match(p.can_convert('new_extref', util.to_non_empty_str))
 
     extref = p.get('extref')
+    if extref:
+        extref = extref.strip()  # Remove leading/trailing whitespace
     new_extref = p.get('new_extref')
 
     try:
@@ -957,6 +973,8 @@ def update_customer(p):
     operator = context.operator
     operator_id = context.operator.id
     extref = p.get('extref')
+    if extref:
+        extref = extref.strip()  # Remove leading/trailing whitespac
     customer_type = p.get('customer_type')
     expiry_date = p.get('expiry_date', util.to_date)
     license_size = p.get('license_size', int)
@@ -1207,6 +1225,8 @@ def suspend_customer(p):
     p.must_match(p.can_convert('extref', util.to_non_empty_str))
 
     extref = p.get('extref')
+    if extref:
+            extref = extref.strip()  # Remove leading/trailing whitespace
     try:
         biz.suspend_customer(context.operator.id, extref)
 
